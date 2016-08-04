@@ -70,6 +70,7 @@ Usage:
 | Acknowledge [seqno/len/seqno + len] | Last acknowledged sequence number <br> [T]
 | Timestamp | _ts_lastacksent_ is the last acknowledged sequence number <br> _ts_recent_ is the timestamp of the last input packet <br> This will be printed if  _LWIP_TCP_TIMESTAMPS_ is enabled (enable by default) and _VMA_TCP_TIMESTAMP_OPTION_=1 (disabled by default)  <br> [T]
 | Rx ready list size |  ??? <br> [U]
+| Socket timestamp | [U]
 
 
 ## Output Example
