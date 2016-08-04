@@ -68,9 +68,9 @@ Usage:
 | First unacked [seqno/len/seqno + len] | The sequence number and the length of the first segment in unacknowledged queue <br> NULL will be printed if the queue is empty <br> [T]
 | Last unacked [seqno/len/seqno + len] | The sequence number and the length of the last segment in unacknowledged queue <br> It will not be printed if the queue is empty <br> [T]
 | Acknowledge [seqno/len/seqno + len] | Last acknowledged sequence number <br> [T]
-| Timestamp | _ts_lastacksent_ is the last acknowledged sequence number <br> _ts_recent_ is the timestamp of the last input packet <br> This will be printed if  _LWIP_TCP_TIMESTAMPS_ is enabled (enable by default) and _VMA_TCP_TIMESTAMP_OPTION_=1 (disabled by default)  <br> [T]
+| Timestamp [ts_lastacksent/ts_recent] | _ts_lastacksent_ is the last acknowledged sequence number <br> _ts_recent_ is the timestamp of the last input packet <br> This will be printed if  _LWIP_TCP_TIMESTAMPS_ is enabled (enable by default) and both connections enabled the TCP timestamp option <br> [T]
 | Rx ready list size |  ??? <br> [U]
-| Socket timestamp | [U]
+| Socket timestamp <sub>[m_b_rcvtstamp/m_b_rcvtstampns/m_n_tsing_flags]</sub> | _m_b_rcvtstamp_ indicates if _SO_TIMESTAMP_ was enabled <br>  _m_b_rcvtstampns_ indicates if _SO_TIMESTAMPNS_ was enabled <br> _m_n_tsing_flags_ is a bitmap of flags which indicates the value of  _SO_TIMESTAMPING_<br> [U]
 
 
 ## Output Example
