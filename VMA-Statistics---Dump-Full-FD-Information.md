@@ -1,9 +1,10 @@
 VMA Statistics allows the user to dump fd statistics using VMA logger.  
-The statistics will be dumped into VMA logger using log level = INFO.  
-use 0 value to dump all open fds.
 
 Usage:
-> vma\_stats  --fd_statistics=`<fd>`
+> vma\_stats  --fd_dump=`<fd>` `[log level]`
+
+Dump statistics for fd number `fd` using log level `log level`.  
+use 0 value for all open fds.
 
 ## Acronyms and abbreviations
 **[T]** - Valid only for TCP sockets  
@@ -20,18 +21,20 @@ Usage:
 | Number of rings| Total amount of the rings of the epoll
 | Number of ready Fds | Total amount of ready fds
 | Number of ready CQ Fds | Total amount of ready cq fds
-| Polling CPU % | Polling CPU % usage <br> [v3]
-| Thread Id | Thread number <br> [v3]
-| Rx fds ready [os/offload] | Total amount of ready fds os/offload <br> [v3]
-| Polls [miss/hit] | Polls miss and hit rate <br> [v3]
-| Timeouts | Amount of timeouts <br> [v3]
-| Errors | Amount of errors <br> [v3]
+| Polling CPU % | Polling CPU % usage, [v3]
+| Thread Id | Thread number, [v3]
+| Rx fds ready [os/offload] | Total amount of ready fds os/offload, [v3]
+| Polls [miss/hit] | Polls miss and hit rate, [v3]
+| Timeouts | Amount of timeouts, [v3]
+| Errors | Amount of errors, [v3]
 
 ## Socket fd
 
 | Label | Definition 
 | :--- | :---------------- 
 | Fd number | Socket fd number
+| Socket epoll Fd | Socket epoll fd number if available
+| Socket epoll events | Socket epoll events if available
 | Bind info | Bind address and port
 | Connection info | Connection address and port 
 | Protocol  | Socket protocol
@@ -40,37 +43,37 @@ Usage:
 | Rx reuse buffer pending | Rx reuse buffer pending mode enabled/disabled
 | Rx reuse buffer postponed | Rx reuse buffer postponed mode enabled/disabled
 | Is offloaded | Is the socket offload
-| Tx Offload  [bytes/packets/drops/errors] | Offloaded Tx traffic information <br> [v3]
-| Tx OS info [bytes/packets/errors] | OS Tx traffic information <br> [v3]
-| Rx Offload [bytes/packets/eagains/errors] | Offloaded Rx traffic information <br> [v3]
-| Rx byte [current/max/dropped/%dropped/limit] | Socket receive queue information in bytes <br> [v3]
-| Rx pkt [current/max/dropped/%dropped] | Socket receive queue information in packets <br> [v3]
-| Rx OS info [bytes/packets/eagains/errors] | OS Rx traffic information <br> [v3]
-| Rx poll [miss/hit] | Rx poll statistics <br> [v3]
-| Socket activity : Rx and Tx where not active | Will be print if both Rx and Tx where not active <br> [v3]
-| Socket state  | TCP socket state <br> [T]
-| Connection state | TCP connection state <br> [T]
-| Receive buffer <sub>[rcvbuff_current/rcvbuff_max/rcvbuff_non_tcp_recved]</sub> | _rcvbuff_current_ is the current usage of the receive buffer in bytes <br> _rcvbuff_max_ is the capacity of the receive buffer <br> _rcvbuff_non_tcp_recved_ is the amount of bytes we did not received because the receive buffer was full <br> [T]
-| Rx lists size <sub>[rx_pkt_ready_list/rx_ctl_packets_list/rx_ctl_reuse_list]</sub> | _m_rx_pkt_ready_list_ is the total amount of ready rx packets <br> _m_rx_ctl_packets_list_ is the total amount of rx control packets <br> _m_rx_ctl_reuse_list_ is the total amount of reuse control packets <br> [T]
-| PCB state | LWIP internal state <br> [T]
-| PCB flags | LWIP TCP flags <br> [T]
-| Segment size [mss/advtsd_mss ] | LWIP Maximum segment size, advertised maximum segment size <br> [T]
-| Window scaling <sub>[ENABLED/DISABLED/rcv_scale/snd_scale]</sub> | Scaling will be enabled only if the server and the client will enable the scaling option <br> Receive and send scales will be print only if the window scaling is enabled <br> [T]
-| Receive window <sub>[rcv_wnd/rcv_ann_wnd/rcv_wnd_max/rcv_wnd_max_desired]</sub> | _rcv_wnd_ is receiver window available <br> _rcv_ann_wnd_ is receiver window to announce <br> _rcv_wnd_max_ is maximum available receive window <br> _rcv_wnd_max_desired_ used when we want to decrease the size of the receive buffer <br> [T]
-| Congestion [cwnd] | Congestion window value <br> [T]
-| Receiver data [rcv_nxt/rcv_ann_right_edge] | _rcv_nxt_ is the next sequence number to receive <br> _rcv_ann_right_edge_ should be equal to _rcv_nxt_ + _rcv_ann_wnd_ <br> When the connection is established (The sequence number of all receive packet should be between _rcv_nxt _to _rcv_ann_right_edge_) <br> [T]
-| Sender data [snd_nxt/snd_wl1/snd_wl2] | _snd_nxt_ is the next sequence number to send <br> _snd_wl1_ is the sequence of the last window update <br> _snd_wl2_ is the acknowledged number of the last window update <br> [T]
-| Send buffer [snd_buf/max_snd_buff] | _snd_buf_ is the available buffer space for sending (in bytes) <br> _max_snd_buff_ is the maximum size of the send buffer <br> [T]
-| Retransmission [rtime/rto/ntrx] | _rtime_ is the retransmission timer counter <br> _rto_ is the retransmission time-out <br> _nrtx_ counts the number of retransmissions <br>[T]
-| RTT variables [rttest/rtseq] | _rttest_ RTT estimate in 10ms ticks <br> _rtseq_ sequence number being timed <br> [T]
-| First unsent [seqno/len/seqno + len] | The sequence number and the length of the first segment in unsent queue (NULL will be printed if the queue is empty) <br>[T]
-| Last unsent [seqno/len/seqno + len] | The sequence number and the length of the last segment in unsent queue <br> It will not be printed if the queue is empty <br> [T]
-| First unacked [seqno/len/seqno + len] | The sequence number and the length of the first segment in unacknowledged queue <br> NULL will be printed if the queue is empty <br> [T]
-| Last unacked [seqno/len/seqno + len] | The sequence number and the length of the last segment in unacknowledged queue <br> It will not be printed if the queue is empty <br> [T]
-| Acknowledge [seqno/len/seqno + len] | Last acknowledged sequence number <br> [T]
-| Timestamp [ts_lastacksent/ts_recent] | _ts_lastacksent_ is the last acknowledged sequence number <br> _ts_recent_ is the timestamp of the last input packet <br> This will be printed if  _LWIP_TCP_TIMESTAMPS_ is enabled (enable by default) and both connections enabled the TCP timestamp option <br> [T]
-| Rx ready list size |  The amount of ready to use receive  packets <br> [U]
-| Socket timestamp <sub>[m_b_rcvtstamp/m_b_rcvtstampns/m_n_tsing_flags]</sub> | _m_b_rcvtstamp_ indicates if _SO_TIMESTAMP_ was enabled <br>  _m_b_rcvtstampns_ indicates if _SO_TIMESTAMPNS_ was enabled <br> _m_n_tsing_flags_ is a bitmap of flags which indicates the value of  _SO_TIMESTAMPING_<br> [U]
+| Tx Offload  [bytes/packets/drops/errors] | Offloaded Tx traffic information, [v3]
+| Tx OS info [bytes/packets/errors] | OS Tx traffic information, [v3]
+| Rx Offload [bytes/packets/eagains/errors] | Offloaded Rx traffic information, [v3]
+| Rx byte [current/max/dropped/%dropped/limit] | Socket receive queue information in bytes, [v3]
+| Rx pkt [current/max/dropped/%dropped] | Socket receive queue information in packets, [v3]
+| Rx OS info [bytes/packets/eagains/errors] | OS Rx traffic information, [v3]
+| Rx poll [miss/hit] | Rx poll statistics, [v3]
+| Socket activity : Rx and Tx where not active | Will be print if both Rx and Tx where not active, [v3]
+| Socket state  | TCP socket state, [T]
+| Connection state | TCP connection state, [T]
+| Receive buffer <sub>[rcvbuff_current/rcvbuff_max/rcvbuff_non_tcp_recved]</sub> | _rcvbuff_current_ is the current usage of the receive buffer in bytes, _rcvbuff_max_ is the capacity of the receive buffer, _rcvbuff_non_tcp_recved_ is the amount of bytes we did not received because the receive buffer was full, [T]
+| Rx lists size <sub>[rx_pkt_ready_list/rx_ctl_packets_list/rx_ctl_reuse_list]</sub> | _m_rx_pkt_ready_list_ is the total amount of ready rx packets, _m_rx_ctl_packets_list_ is the total amount of rx control packets, _m_rx_ctl_reuse_list_ is the total amount of reuse control packets, [T]
+| PCB state | LWIP internal state, [T]
+| PCB flags | LWIP TCP flags, [T]
+| Segment size [mss/advtsd_mss ] | LWIP Maximum segment size, advertised maximum segment size, [T]
+| Window scaling <sub>[ENABLED/DISABLED/rcv_scale/snd_scale]</sub> | Scaling will be enabled only if the server and the client will enable the scaling option, Receive and send scales will be print only if the window scaling is enabled, [T]
+| Receive window <sub>[rcv_wnd/rcv_ann_wnd/rcv_wnd_max/rcv_wnd_max_desired]</sub> | _rcv_wnd_ is receiver window available, _rcv_ann_wnd_ is receiver window to announce, _rcv_wnd_max_ is maximum available receive window, _rcv_wnd_max_desired_ used when we want to decrease the size of the receive buffer, [T]
+| Congestion [cwnd] | Congestion window value, [T]
+| Receiver data [rcv_nxt/rcv_ann_right_edge] | _rcv_nxt_ is the next sequence number to receive, _rcv_ann_right_edge_ should be equal to _rcv_nxt_ + _rcv_ann_wnd_, When the connection is established (The sequence number of all receive packet should be between _rcv_nxt _to _rcv_ann_right_edge_), [T]
+| Sender data [snd_nxt/snd_wl1/snd_wl2] | _snd_nxt_ is the next sequence number to send, _snd_wl1_ is the sequence of the last window update, _snd_wl2_ is the acknowledged number of the last window update, [T]
+| Send buffer [snd_buf/max_snd_buff] | _snd_buf_ is the available buffer space for sending (in bytes), _max_snd_buff_ is the maximum size of the send buffer, [T]
+| Retransmission [rtime/rto/ntrx] | _rtime_ is the retransmission timer counter, _rto_ is the retransmission time-out, _nrtx_ counts the number of retransmissions, [T]
+| RTT variables [rttest/rtseq] | _rttest_ RTT estimate in 10ms ticks, _rtseq_ sequence number being timed, [T]
+| First unsent [seqno/len/seqno + len] | The sequence number and the length of the first segment in unsent queue (NULL will be printed if the queue is empty), [T]
+| Last unsent [seqno/len/seqno + len] | The sequence number and the length of the last segment in unsent queue, It will not be printed if the queue is empty, [T]
+| First unacked [seqno/len/seqno + len] | The sequence number and the length of the first segment in unacknowledged queue, NULL will be printed if the queue is empty, [T]
+| Last unacked [seqno/len/seqno + len] | The sequence number and the length of the last segment in unacknowledged queue, It will not be printed if the queue is empty, [T]
+| Acknowledge [seqno/len/seqno + len] | Last acknowledged sequence number, [T]
+| Timestamp [ts_lastacksent/ts_recent] | _ts_lastacksent_ is the last acknowledged sequence number, _ts_recent_ is the timestamp of the last input packet, This will be printed if  _LWIP_TCP_TIMESTAMPS_ is enabled (enable by default) and both connections enabled the TCP timestamp option, [T]
+| Rx ready list size |  The amount of ready to use receive  packets, [U]
+| Socket timestamp <sub>[m_b_rcvtstamp/m_b_rcvtstampns/m_n_tsing_flags]</sub> | _m_b_rcvtstamp_ indicates if _SO_TIMESTAMP_ was enabled,  _m_b_rcvtstampns_ indicates if _SO_TIMESTAMPNS_ was enabled, _m_n_tsing_flags_ is a bitmap of flags which indicates the value of  _SO_TIMESTAMPING_, [U]
 
 
 ## Output Example
@@ -79,6 +82,8 @@ Usage:
 
 >  VMA INFO: ==================== SOCKET FD ===================  
 >  VMA INFO: Fd number : 20  
+>  VMA INFO: Socket epoll Fd : 24  
+>  VMA INFO: Socket epoll flags : 0x3  
 >  VMA INFO: Bind info : 11.0.0.152:6666  
 >  VMA INFO: Connection info : 0.0.0.0:0  
 >  VMA INFO: Protocol : PROTO_TCP  
@@ -121,6 +126,8 @@ Usage:
 >  VMA INFO: ==================================================  
 >  VMA INFO: ==================== SOCKET FD ===================  
 >  VMA INFO: Fd number : 25  
+>  VMA INFO: Socket epoll Fd : 24  
+>  VMA INFO: Socket epoll flags : 0x3 
 >  VMA INFO: Bind info : 11.0.0.152:6666  
 >  VMA INFO: Connection info : 11.0.0.153:47229  
 >  VMA INFO: Protocol : PROTO_TCP  
@@ -160,6 +167,8 @@ Usage:
 
 >  VMA INFO: ==================== SOCKET FD ===================  
 >  VMA INFO: Fd number : 20  
+>  VMA INFO: Socket epoll Fd : 24  
+>  VMA INFO: Socket epoll flags : 0x3 
 >  VMA INFO: Bind info : 11.0.0.153:47229  
 >  VMA INFO: Connection info : 11.0.0.152:6666  
 >  VMA INFO: Protocol : PROTO_TCP  
